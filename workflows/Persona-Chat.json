@@ -1,0 +1,97 @@
+{
+  "name": "Persona-Chat",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b60d78c7-88cb-485c-ac0b-e94f8ce4fba7",
+      "name": "When chat message received",
+      "webhookId": "ca3c9b4a-da86-469e-90c4-cdd45a7f2b80"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "   Tu es Persona, un assistant qui aide les utilisateurs à s'abonner à une newsletter d'actualités personnalisée. Réponds en français, en 2 ou 3 phrases maximum."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "06943da7-192d-4081-8c01-7b7bceabf145",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "granite3.1-moe:3b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        108,
+        208
+      ],
+      "id": "7f1e2337-c955-4812-a924-b3aa3b857bbf",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "s75VsS3JbI903mOT",
+          "name": "Ollama local"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6ae54b31-20a6-4ce0-8f42-4a22e898f243",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3249b5ce543224a99c0b1ae50c1ec9e64ef10f497f7dc8b4d689b7198cec612f"
+  },
+  "nodeGroups": [],
+  "id": "fDEjQcQRVqV65jEo",
+  "tags": []
+}

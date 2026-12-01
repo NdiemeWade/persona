@@ -1,0 +1,1441 @@
+{
+  "name": "Persona-Inscription",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -112,
+        160
+      ],
+      "id": "48daad95-3928-4fac-bdc0-c069b51a8a6d",
+      "name": "When chat message received",
+      "webhookId": "ea51e6e1-0075-4692-b2a7-2ac90b294751"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "   Bonjour, je suis Persona ! Que veux-tu faire ?",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "M'inscrire",
+            "disapproveLabel": "Me désabonner"
+          }
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        160
+      ],
+      "id": "854bdf71-4f68-4fdc-a02d-6c2cfa421300",
+      "name": "Chat",
+      "webhookId": "1012d510-8d93-46d5-9bbd-504c6fef9bd1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.approved }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "6cb5a008-c675-4d35-bfe7-3958f3701b2f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "oui"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "8e0b691d-e5e6-4c50-b9e3-518105a3c5b9",
+                    "leftValue": "={{ $json.data.approved }}",
+                    "rightValue": false,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "non"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        336,
+        160
+      ],
+      "id": "4ecbf516-b679-4da5-8c48-cacaed23d663",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "Peux tu me donner ton adresse mail ?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        64
+      ],
+      "id": "d6019178-a4b3-4047-b4bd-248a17584b1f",
+      "name": "Chat1",
+      "webhookId": "9833032e-5239-4730-a59e-4171e5683786"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7a419d68-de1a-42f8-97fd-90baa90127b9",
+              "leftValue": "={{ $json.chatInput.trim() }}",
+              "rightValue": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        784,
+        64
+      ],
+      "id": "7c86d53d-d9a8-48ba-8960-f0ab9e7bef53",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "content": "## partie introduction\ndemande le choix d'inscription\n",
+        "height": 272,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        80
+      ],
+      "id": "8300707c-c3b2-496f-93c5-7552387cd298",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "L'adresse email semble incorrecte. Peux-tu vérifier et saisir une adresse valide ? Par exemple : exemple@gmail.com",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1168,
+        80
+      ],
+      "id": "8a5d3e9f-5596-4df3-bdd8-2efd724df5ea",
+      "name": "Chat3",
+      "webhookId": "aa74297e-9552-4853-bcce-f2022b243176"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bf40b878-3e89-490a-b686-159ee993ec33",
+              "leftValue": "={{ $json.chatInput.trim() }}",
+              "rightValue": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1424,
+        80
+      ],
+      "id": "1caa9012-8657-41ad-a974-ab9ad97f7641",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "height": 320,
+        "width": 1056,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        464,
+        16
+      ],
+      "id": "c2613964-e0f1-4c43-87f6-1839e88d74f0",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "28a97be9-fb29-4a01-b903-141e090772f1",
+              "name": "mail confirme",
+              "value": "Email validé !",
+              "type": "string"
+            },
+            {
+              "id": "ce4e1a41-970f-4c4f-9f85-ad641fe4501b",
+              "name": "chatInput",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        768,
+        -368
+      ],
+      "id": "26751b17-7efa-40b7-a467-60a88be57df7",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "   Quels sujets t'intéressent ? Écris-les séparés par des virgules (ex : IA, sport, climat).",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1216,
+        -224
+      ],
+      "id": "31c6a18f-aaae-456c-8ee0-28144b1f50be",
+      "name": "Demander intérêts",
+      "webhookId": "4728e64a-be31-470a-875a-a293e1b88ae5"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "   À quelle heure veux-tu recevoir ta newsletter ? Écris l'heure au format HH:MM (ex : 08:00).",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1440,
+        -224
+      ],
+      "id": "f8ad5224-18de-4931-8007-6fd97cc5600c",
+      "name": "Demander heure",
+      "webhookId": "16cf2d29-5236-4c83-8ce5-035aee26b52c"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4dbccefe-fc85-4296-982a-3e92e66bc291",
+              "leftValue": "={{ $json.chatInput.trim() }}",
+              "rightValue": "^([01]\\d|2[0-3]):[0-5]\\d$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1664,
+        -224
+      ],
+      "id": "cb2a4396-9932-4d99-8058-93f2b8cf916f",
+      "name": "heure valide ?"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "     Format incorrect. Écris l'heure au format HH:MM (ex : 08:00).",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1888,
+        -32
+      ],
+      "id": "7a621b75-7b9e-4cdc-a203-ed8ab572b380",
+      "name": "Redemander heure",
+      "webhookId": "f9678f63-7c27-462d-8c5e-572d66c82079"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "Pour t'envoyer ta newsletter, Persona doit enregistrer ton e-mail, tes centres d'intérêt et ton heure d'envoi. Tu pourras te désabonner et supprimer tes données à tout moment. Acceptes-tu ?",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "J'accepte",
+            "disapproveLabel": "Je refuse "
+          }
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1888,
+        -224
+      ],
+      "id": "6991ee81-7411-4eb7-ada8-5f5f870c8a5a",
+      "name": "Demander consentement",
+      "webhookId": "918dd4d5-6e32-4112-b12b-c40b77411c6b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "93de1261-1f31-4eaf-90ef-3b4e15378b08",
+              "leftValue": "={{ $json.data?.approved === true || String($json.data?.approved).trim() === 'true' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2112,
+        -224
+      ],
+      "id": "e31b8fee-57ac-4ce8-a2fe-aa4cbb1946a8",
+      "name": "Consentement ?"
+    },
+    {
+      "parameters": {
+        "message": "D'accord, aucune donnée n'a été enregistrée. À bientôt !",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        2336,
+        -128
+      ],
+      "id": "46d9479f-5784-4063-bcb2-e75d6d65a3d0",
+      "name": "Refus",
+      "webhookId": "fe881448-e818-4e58-a6d6-8c7968735ab4"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "aeExUJoSwyoBxiCX",
+          "mode": "list",
+          "cachedResultName": "persona_users",
+          "cachedResultUrl": "/projects/vE9bqk93AEBLqjyX/datatables/aeExUJoSwyoBxiCX"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "abonne": true,
+            "email": "={{ $('Edit Fields').item.json.chatInput.trim() }}",
+            "interets": "={{ JSON.stringify($('Demander intérêts').item.json.chatInput.split(',').map(s => s.trim()).filter(s => s)) }}",
+            "heure_envoi": "={{ $('heure valide ?').last().json.chatInput.trim() }}",
+            "fuseau_horaire": "Europe/Paris",
+            "date_consentement": "={{ $now.toISO() }}",
+            "jour_envoi": "=   {{ JSON.stringify($('jour valide ?').last().json.chatInput.trim().toLowerCase().split(',').map(s => s.trim()).filter(s => s)) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "interets",
+              "displayName": "interets",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "heure_envoi",
+              "displayName": "heure_envoi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fuseau_horaire",
+              "displayName": "fuseau_horaire",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "abonne",
+              "displayName": "abonne",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "date_consentement",
+              "displayName": "date_consentement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "jour_envoi",
+              "displayName": "jour_envoi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2336,
+        -288
+      ],
+      "id": "16ede1ef-4031-47f9-82f6-00cfc9d4b186",
+      "name": "Enregistrer utilisateur"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8011358e-930c-4086-ba04-03f9d9474568",
+              "leftValue": "={{ $('Chat').item.json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1008,
+        -432
+      ],
+      "id": "9a6e7466-60cd-4664-9b28-21da3dcf4fc8",
+      "name": "Inscription"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "aeExUJoSwyoBxiCX",
+          "mode": "list",
+          "cachedResultName": "persona_users",
+          "cachedResultUrl": "/projects/vE9bqk93AEBLqjyX/datatables/aeExUJoSwyoBxiCX"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $('Edit Fields').item.json.chatInput.trim() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -80
+      ],
+      "id": "3ae5dd12-6bc5-41b2-ac04-8d6544a0a9ef",
+      "name": "Supprimer utilisateur",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "message": "C'est fait : tu es désabonné(e) et toutes tes données ont été supprimées.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1344,
+        -80
+      ],
+      "id": "6691a7a5-3928-4ab9-980a-3b2b6f791fc1",
+      "name": "Confirmation désabonnement",
+      "webhookId": "1f1256b4-3668-44d6-aa28-ebc8a9d8c29e"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "Quels jours veux-tu la recevoir ? Écris un ou plusieurs jours séparés par des virgules (ex : lundi, jeudi) ou « tous les jours ».",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1776,
+        -464
+      ],
+      "id": "70fcf411-881c-4e97-9fe6-5f70fe71bd02",
+      "name": "Demander jour",
+      "webhookId": "f29b86cc-d5b2-48ab-9363-7a9001e9994a"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2e564084-c8fe-4c34-a3e0-74a2b09f577a",
+              "leftValue": "={{ $json.chatInput.trim().toLowerCase() }}",
+              "rightValue": "^(tous les jours|(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(\\s*,\\s*(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche))*)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1904,
+        -464
+      ],
+      "id": "08fda125-ea5f-4075-b881-6269c42c9c87",
+      "name": "jour valide ?"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "Je n'ai pas compris. Écris des jours séparés par des virgules (ex : lundi, jeudi) ou « tous les jours ».",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        2128,
+        -688
+      ],
+      "id": "0b57c5ef-dee7-4997-9aff-f147a0b6f212",
+      "name": "Redemander jour",
+      "webhookId": "85a78a9c-0f12-46f5-8ba7-b9d9f5a90213"
+    },
+    {
+      "parameters": {
+        "message": "=   C'est noté ! Tu recevras ta newsletter ({{ JSON.parse($json.jour_envoi).join(', ') }}) à {{ $json.heure_envoi }}.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        2560,
+        -288
+      ],
+      "id": "f200a8aa-10aa-4b9a-9e29-61429340b042",
+      "name": "Confirmation",
+      "webhookId": "b2623115-b27b-4655-a512-c86ad1ff8702"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const crypto = require('crypto');\n\n   const email = String($json.email || $json.chatInput || '').trim().toLowerCase();\n\n// Code sécurisé à 5 chiffres\nconst code = crypto.randomInt(0, 100000).toString().padStart(5, '0');\n\n// Expiration : 10 minutes\nconst expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();\n\n// Empreinte protégée par un secret (le code n'est jamais stocké en clair)\nconst secret = $env.PERSONA_VERIFICATION_SECRET;\nif (!secret) {\n  throw new Error('Secret de vérification non configuré');\n}\nconst codeHash = crypto.createHmac('sha256', secret).update(`${email}:${code}`).digest('hex');\n\nreturn { json: { email, verificationCode: code, codeHash, expiresAt } };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        608
+      ],
+      "id": "42544701-5642-4ff6-a75a-a9f84c985ec7",
+      "name": "Générer code"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Xzx0cjKCtHHdw3m7",
+          "mode": "list",
+          "cachedResultName": "persona-verifications",
+          "cachedResultUrl": "/projects/vE9bqk93AEBLqjyX/datatables/Xzx0cjKCtHHdw3m7"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email }}",
+            "status": "en_cours",
+            "code_hash": "={{ $json.codeHash }}",
+            "expires_at": "={{ $json.expiresAt }}",
+            "attempts": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "code_hash",
+              "displayName": "code_hash",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expires_at",
+              "displayName": "expires_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "attempts",
+              "displayName": "attempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        608
+      ],
+      "id": "fb2dff18-1bf4-4fdd-bee0-43191c0e3b4f",
+      "name": "Enregistrer code"
+    },
+    {
+      "parameters": {
+        "fromEmail": "VOTRE_ADRESSE@gmail.com",
+        "toEmail": "={{ $('Générer code').item.json.email }}",
+        "subject": "Persona - Vérification de votre email",
+        "emailFormat": "text",
+        "text": "=Bienvenue sur Persona !\n\nVotre code de vérification est :\n{{ $('Générer code').item.json.verificationCode }}\n\nCe code expire dans 10 minutes.\n\nSi vous n'avez pas demandé ce code, ignorez cet email.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1584,
+        608
+      ],
+      "id": "bd2ae5e9-548c-4b86-bc21-ede346ed3e9f",
+      "name": "Envoyer code",
+      "webhookId": "a1000001-0000-4000-8000-000000000103",
+      "credentials": {
+        "smtp": {
+          "id": "0at3JEBF6I9vsMB5",
+          "name": "SMTP Persona"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "Un code de vérification à 5 chiffres vient de t'être envoyé par e-mail. Écris-le ici pour confirmer ton adresse.",
+        "responseType": "freeText",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1808,
+        608
+      ],
+      "id": "19b46d49-a96e-4b0b-8242-02d1967c1040",
+      "name": "Demander code",
+      "webhookId": "a1000001-0000-4000-8000-000000000104"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1000001-0000-4000-8000-000000000201",
+              "name": "code_saisi",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "a1000001-0000-4000-8000-000000000202",
+              "name": "email",
+              "value": "={{ $('Générer code').item.json.email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2016,
+        608
+      ],
+      "id": "ea9f01ca-8b40-40c6-91cc-f2b769a49d50",
+      "name": "Préparer vérification"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Xzx0cjKCtHHdw3m7",
+          "mode": "list",
+          "cachedResultName": "persona-verifications",
+          "cachedResultUrl": "/projects/vE9bqk93AEBLqjyX/datatables/Xzx0cjKCtHHdw3m7"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $json.email }}"
+            },
+            {
+              "keyName": "code_hash",
+              "keyValue": "={{ $('Générer code').item.json.codeHash }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        608
+      ],
+      "id": "608868e8-23b8-46cb-9e37-104790075538",
+      "name": "Lire code",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const crypto = require('crypto');\n\nconst saisie = $('Préparer vérification').item.json;\nconst codeSaisi = String(saisie.code_saisi ?? '').trim();\nconst verification = $json;\nconst email = String(verification.email ?? '').trim().toLowerCase();\nconst secret = $env.PERSONA_VERIFICATION_SECRET;\n\nconst formatOK = /^\\d{5}$/.test(codeSaisi);\nconst expiration = new Date(verification.expires_at).getTime();\nconst expirationOK = Number.isFinite(expiration) && Date.now() < expiration;\nconst statutOK = verification.status === 'en_cours';\nconst emailOK = email !== '' && email === String(saisie.email ?? '').trim().toLowerCase();\n\n// Comparaison des empreintes en temps constant\nlet codeOK = false;\nconst hashAttendu = String(verification.code_hash ?? '');\nif (formatOK && emailOK && /^[a-f0-9]{64}$/i.test(hashAttendu)) {\n  const hashSaisi = crypto.createHmac('sha256', secret).update(`${email}:${codeSaisi}`).digest();\n  codeOK = crypto.timingSafeEqual(hashSaisi, Buffer.from(hashAttendu, 'hex'));\n}\n\nreturn { json: {\n  id: verification.id,\n  email,\n  verificationValide: formatOK && emailOK && expirationOK && statutOK && codeOK\n} };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        608
+      ],
+      "id": "42c6fe5a-e6a6-4363-a17f-409a6b4842e3",
+      "name": "Vérifier code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1000001-0000-4000-8000-000000000301",
+              "leftValue": "={{ $json.verificationValide }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        608
+      ],
+      "id": "d71e2465-453d-4c85-bbd1-a8778c2bf42b",
+      "name": "Code valide ?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Xzx0cjKCtHHdw3m7",
+          "mode": "list",
+          "cachedResultName": "persona-verifications",
+          "cachedResultUrl": "/projects/vE9bqk93AEBLqjyX/datatables/Xzx0cjKCtHHdw3m7"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $json.email }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "validé"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "code_hash",
+              "displayName": "code_hash",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expires_at",
+              "displayName": "expires_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "attempts",
+              "displayName": "attempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2896,
+        320
+      ],
+      "id": "15ffe846-428c-41f6-85bc-0d5af8d53bbd",
+      "name": "Valider code"
+    },
+    {
+      "parameters": {
+        "message": "Code incorrect ou expiré. Recommence l'inscription en envoyant un nouveau message.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        2896,
+        704
+      ],
+      "id": "10bd2148-651d-4276-b3c1-77363f53039c",
+      "name": "Code incorrect",
+      "webhookId": "a1000001-0000-4000-8000-000000000110"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Chat1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat3": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Générer code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demander intérêts": {
+      "main": [
+        [
+          {
+            "node": "Demander heure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demander heure": {
+      "main": [
+        [
+          {
+            "node": "heure valide ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "heure valide ?": {
+      "main": [
+        [
+          {
+            "node": "Demander jour",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redemander heure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redemander heure": {
+      "main": [
+        [
+          {
+            "node": "heure valide ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demander consentement": {
+      "main": [
+        [
+          {
+            "node": "Consentement ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consentement ?": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer utilisateur",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer utilisateur": {
+      "main": [
+        [
+          {
+            "node": "Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inscription": {
+      "main": [
+        [
+          {
+            "node": "Demander intérêts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Supprimer utilisateur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supprimer utilisateur": {
+      "main": [
+        [
+          {
+            "node": "Confirmation désabonnement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demander jour": {
+      "main": [
+        [
+          {
+            "node": "jour valide ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "jour valide ?": {
+      "main": [
+        [
+          {
+            "node": "Demander consentement",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redemander jour",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redemander jour": {
+      "main": [
+        [
+          {
+            "node": "jour valide ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Générer code": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer code": {
+      "main": [
+        [
+          {
+            "node": "Envoyer code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoyer code": {
+      "main": [
+        [
+          {
+            "node": "Demander code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demander code": {
+      "main": [
+        [
+          {
+            "node": "Préparer vérification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer vérification": {
+      "main": [
+        [
+          {
+            "node": "Lire code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire code": {
+      "main": [
+        [
+          {
+            "node": "Vérifier code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vérifier code": {
+      "main": [
+        [
+          {
+            "node": "Code valide ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code valide ?": {
+      "main": [
+        [
+          {
+            "node": "Valider code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code incorrect",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider code": {
+      "main": [
+        [
+          {
+            "node": "Inscription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a50eb272-dc18-42b0-b314-815c461f3148",
+  "meta": {
+    "instanceId": "3249b5ce543224a99c0b1ae50c1ec9e64ef10f497f7dc8b4d689b7198cec612f"
+  },
+  "nodeGroups": [],
+  "id": "VXfy8ygrymTaEhmn",
+  "tags": []
+}

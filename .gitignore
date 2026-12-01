@@ -1,0 +1,4 @@
+﻿# Variables et secrets locaux
+.env
+.env.*
+!.env.example

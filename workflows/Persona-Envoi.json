@@ -1,0 +1,336 @@
+{
+  "name": "Persona-Envoi",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "455ddee6-4549-46c2-93e6-51e41320fca0",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a0248a66-df08-43a3-bf43-bb19844caead",
+              "name": "heure",
+              "value": "=  {{ $now.setZone('Europe/Paris').toFormat('HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "ecaaaae7-b8a3-4022-8b50-68e5575ed459",
+              "name": "jour",
+              "value": "=  {{ $now.setZone('Europe/Paris').setLocale('fr').toFormat('cccc') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "af3f6c78-db66-4d64-b54d-089f7a48c18c",
+      "name": "Heure actuelle"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "aeExUJoSwyoBxiCX",
+          "mode": "list",
+          "cachedResultName": "persona_users",
+          "cachedResultUrl": "/projects/vE9bqk93AEBLqjyX/datatables/aeExUJoSwyoBxiCX"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "60cb9504-aebf-4edd-ba44-590eb44503c7",
+      "name": "Utilisateur à servir"
+    },
+    {
+      "parameters": {
+        "fromEmail": "VOTRE_ADRESSE@gmail.com",
+        "toEmail": "=   {{ $('Composer newsletters').item.json.email }}",
+        "subject": "=Ta newsletter Persona du {{ $now.setZone('Europe/Paris').setLocale('fr').toFormat('cccc d LLLL') }}",
+        "emailFormat": "text",
+        "text": "=   Bonjour,\n\n   Voici ta newsletter Persona ({{ $('Composer newsletters').item.json.interets }}).\n\n   {{ $json.text }}\n\n   Pour lire les articles :\n   {{ $('Composer newsletters').item.json.liens }}\n\n   Pour te désabonner, écris « Me désabonner » au chatbot Persona.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2608,
+        144
+      ],
+      "id": "ad72afda-67f5-4a51-a7b5-ee03e5970a85",
+      "name": "Envoyer newsletter",
+      "webhookId": "ca3cacd1-629f-40b2-88f3-b67fbaf677a2",
+      "credentials": {
+        "smtp": {
+          "id": "0at3JEBF6I9vsMB5",
+          "name": "SMTP Persona"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://www.lemonde.fr/rss/une.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        1072,
+        0
+      ],
+      "id": "ac66d6e7-fc8c-450b-8f26-cb7ca5378cdb",
+      "name": "Le Monde",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "url": "https://www.france24.com/fr/rss",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        1376,
+        0
+      ],
+      "id": "bf6d2268-bbff-4013-be7e-54bbec77e690",
+      "name": "France 24",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "url": "https://www.numerama.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        1648,
+        0
+      ],
+      "id": "3795b753-d883-41c3-a511-8039a7872bb9",
+      "name": "Numerama",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const users = $('Bon jour ?').all();\nconst sources = ['Le Monde', 'France 24', 'Numerama'];\n\nlet articles = [];\nfor (const s of sources) {\n  for (const a of $(s).all()) {\n    articles.push({\n      source: s,\n      titre: String(a.json.title || '').trim(),\n      lien: a.json.link || '',\n      texte: String(a.json.contentSnippet || a.json.content || '').replace(/\\s+/g, ' ').slice(0, 500),\n      date: new Date(a.json.isoDate || a.json.pubDate || 0).getTime() || 0,\n    });\n  }\n}\narticles = articles.filter(a => a.titre && a.lien).sort((a, b) => b.date - a.date);\n\nconst echapper = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n\nreturn users.map(u => {\n  let interets = [];\n  try { interets = JSON.parse(u.json.interets); } catch (e) {}\n  const motifs = interets.map(i => new RegExp(`(^|[^\\\\p{L}])${echapper(i)}([^\\\\p{L}]|$)`, 'iu'));\n  const pertinents = articles.filter(a => motifs.some(m => m.test(a.titre + ' ' + a.texte)));\n  const choix = (pertinents.length ? pertinents : articles).slice(0, 3);\n\n  return { json: {\n    email: u.json.email,\n    interets: interets.join(', '),\n    personnalise: pertinents.length > 0,\n    contexte: choix.map((a, i) => `Article ${i + 1} (${a.source}) : ${a.titre}\\n${a.texte}`).join('\\n\\n'),\n    liens: choix.map((a, i) => `${i + 1}. ${a.titre} (${a.source})\\n${a.lien}`).join('\\n\\n'),\n  }};\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ],
+      "id": "de350dff-0caf-4fc4-a34a-a8ccb44ce493",
+      "name": "Composer newsletters"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu rédiges une newsletter en français pour un lecteur intéressé par : {{ $json.interets }}.\nRésume chaque article ci-dessous en 2 phrases maximum, sans rien inventer : utilise uniquement les informations fournies. Numérote les résumés comme les articles. N'ajoute ni lien ni introduction.\n\n{{ $json.contexte }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2224,
+        0
+      ],
+      "id": "02fa3533-25eb-4564-ab2d-c6cc05f71410",
+      "name": "Résumer articles"
+    },
+    {
+      "parameters": {
+        "model": "granite3.1-moe:3b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        208
+      ],
+      "id": "4ab40fc9-df02-4c92-9b4d-2e796bf6f4ad",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "s75VsS3JbI903mOT",
+          "name": "Ollama local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = $now.setZone('Europe/Paris');\nconst heure = now.toFormat('HH:mm');\nconst jour = now.setLocale('fr').toFormat('cccc');\n\n// Accepte \"8:05\", \"08:05\", \"08h05\", avec ou sans espaces\nconst normaliserHeure = v => {\n  const m = String(v ?? '').trim().match(/^(\\d{1,2})\\s*[:hH]\\s*(\\d{2})$/);\n  return m ? m[1].padStart(2, '0') + ':' + m[2] : '';\n};\n\nreturn $input.all().filter(i => {\n  const u = i.json;\n  const jours = String(u.jour_envoi ?? '').toLowerCase();\n  const abonne = u.abonne === true || String(u.abonne).trim().toLowerCase() === 'true';\n  return abonne\n    && normaliserHeure(u.heure_envoi) === heure\n    && (jours.includes('tous les jours') || jours.includes(jour));\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "8c45a3da-0b5c-43ba-96bd-14b6625971c1",
+      "name": "Bon jour ?"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Heure actuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Heure actuelle": {
+      "main": [
+        [
+          {
+            "node": "Utilisateur à servir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Utilisateur à servir": {
+      "main": [
+        [
+          {
+            "node": "Bon jour ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Le Monde": {
+      "main": [
+        [
+          {
+            "node": "France 24",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "France 24": {
+      "main": [
+        [
+          {
+            "node": "Numerama",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Numerama": {
+      "main": [
+        [
+          {
+            "node": "Composer newsletters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Composer newsletters": {
+      "main": [
+        [
+          {
+            "node": "Résumer articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Résumer articles",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Résumer articles": {
+      "main": [
+        [
+          {
+            "node": "Envoyer newsletter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bon jour ?": {
+      "main": [
+        [
+          {
+            "node": "Le Monde",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "256ac8e1-d70d-43b8-998e-d6c26354140e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3249b5ce543224a99c0b1ae50c1ec9e64ef10f497f7dc8b4d689b7198cec612f"
+  },
+  "nodeGroups": [],
+  "id": "nh45DVNmJG2PaO7e",
+  "tags": []
+}
